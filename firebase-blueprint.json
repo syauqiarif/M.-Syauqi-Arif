@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "mudhohi": {
+      "title": "Mudhohi",
+      "description": "Data peserta pendaftaran qurban digital",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "ID unik peserta" },
+        "name": { "type": "string", "description": "Nama lengkap mudhohi" },
+        "phone": { "type": "string", "description": "Nomor WhatsApp aktif" },
+        "animalType": { "type": "string", "enum": ["sapi", "kambing"] },
+        "animalGroupId": { "type": "string" },
+        "amountPaid": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "pending", "verified"] },
+        "paymentProofUrl": { "type": "string" },
+        "registrationDate": { "type": "string" },
+        "kuponCode": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "name", "phone", "animalType", "amountPaid", "paymentStatus"]
+    },
+    "animals": {
+      "title": "AnimalQurban",
+      "description": "Data logistik dan tracking status hewan qurban",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "type": { "type": "string", "enum": ["sapi", "kambing"] },
+        "weight": { "type": "number" },
+        "price": { "type": "number" },
+        "mudhohiIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["menunggu", "disembelih", "dikuliti", "dipotong", "selesai_distribusi"] },
+        "imageUrl": { "type": "string" },
+        "notes": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "code", "type", "weight", "price", "status"]
+    },
+    "mustahiq": {
+      "title": "Mustahiq",
+      "description": "Data warga penerima daging qurban dan status klaim",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "rt": { "type": "string" },
+        "rw": { "type": "string" },
+        "sessionSlot": { "type": "string" },
+        "kuponCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["belum_diambil", "sudah_diambil"] },
+        "takenAt": { "type": "string" }
+      },
+      "required": ["id", "name", "rt", "rw", "sessionSlot", "kuponCode", "status"]
+    },
+    "finance": {
+      "title": "FinanceTransaction",
+      "description": "Catatan kas masuk dan keluar kepanitiaan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["pemasukan", "pengeluaran"] },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "description": { "type": "string" },
+        "operator": { "type": "string" }
+      },
+      "required": ["id", "type", "category", "amount", "date", "description", "operator"]
+    },
+    "rab": {
+      "title": "RABItem",
+      "description": "Rencana Anggaran Biaya untuk pengeluaran qurban",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "item": { "type": "string" },
+        "category": { "type": "string" },
+        "estimatedCost": { "type": "number" },
+        "actualCost": { "type": "number" },
+        "quantity": { "type": "number" }
+      },
+      "required": ["id", "item", "category", "estimatedCost", "actualCost", "quantity"]
+    },
+    "staff": {
+      "title": "Staff",
+      "description": "Data panitia aktif beserta role/jabatan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "ketua", "bendahara", "distribusi", "dokumentasi"] },
+        "phone": { "type": "string" },
+        "idCardNumber": { "type": "string" }
+      },
+      "required": ["id", "name", "role", "phone", "idCardNumber"]
+    },
+    "logs": {
+      "title": "ActivityLog",
+      "description": "Rekapitulasi log aktivitas panitia guna menjaga audit-trail",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string" },
+        "operatorName": { "type": "string" },
+        "role": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "details": { "type": "string" }
+      },
+      "required": ["id", "action", "operatorName", "role", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/mudhohi/{mudhohiId}": {
+      "schema": "mudhohi",
+      "description": "Koleksi pendaftaran mudhohi digital"
+    },
+    "/animals/{animalId}": {
+      "schema": "animals",
+      "description": "Koleksi tracking status hewan qurban"
+    },
+    "/mustahiq/{mustahiqId}": {
+      "schema": "mustahiq",
+      "description": "Koleksi penerima daging warga beserta sesi kupon"
+    },
+    "/finance/{transactionId}": {
+      "schema": "finance",
+      "description": "Catatan kas keluar masuk"
+    },
+    "/rab/{rabId}": {
+      "schema": "rab",
+      "description": "Laporan anggaran biaya"
+    },
+    "/staff/{staffId}": {
+      "schema": "staff",
+      "description": "Data kepanitiaan qurban"
+    },
+    "/logs/{logId}": {
+      "schema": "logs",
+      "description": "Daftar log penelusuran audit"
+    }
+  }
+}

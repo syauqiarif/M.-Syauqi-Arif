@@ -1,0 +1,6 @@
+{
+  "name": "Qurban Digital",
+  "description": "Sistem manajemen qurban digital premium realtime untuk pendaftaran, tracking penyembelihan, kupon mustahiq, dan laporan keuangan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

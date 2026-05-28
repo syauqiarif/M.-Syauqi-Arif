@@ -1,0 +1,133 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // catch-all default deny secure anchor
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation functions for each collection matching schema
+    function isValidMudhohi(data) {
+      return data.keys().hasAll(['id', 'name', 'phone', 'animalType', 'amountPaid', 'paymentStatus'])
+             && data.id is string
+             && data.name is string
+             && data.phone is string
+             && data.animalType in ['sapi', 'kambing']
+             && data.amountPaid is number
+             && data.paymentStatus in ['unpaid', 'pending', 'verified'];
+    }
+
+    function isValidAnimal(data) {
+      return data.keys().hasAll(['id', 'code', 'type', 'weight', 'price', 'status'])
+             && data.id is string
+             && data.code is string
+             && data.type in ['sapi', 'kambing']
+             && data.weight is number
+             && data.price is number
+             && data.status in ['menunggu', 'disembelih', 'dikuliti', 'dipotong', 'selesai_distribusi'];
+    }
+
+    function isValidMustahiq(data) {
+      return data.keys().hasAll(['id', 'name', 'rt', 'rw', 'sessionSlot', 'kuponCode', 'status'])
+             && data.id is string
+             && data.name is string
+             && data.rt is string
+             && data.rw is string
+             && data.sessionSlot is string
+             && data.kuponCode is string
+             && data.status in ['belum_diambil', 'sudah_diambil'];
+    }
+
+    function isValidFinance(data) {
+      return data.keys().hasAll(['id', 'type', 'category', 'amount', 'date', 'description', 'operator'])
+             && data.id is string
+             && data.type in ['pemasukan', 'pengeluaran']
+             && data.category is string
+             && data.amount is number
+             && data.date is string
+             && data.description is string
+             && data.operator is string;
+    }
+
+    function isValidRAB(data) {
+      return data.keys().hasAll(['id', 'item', 'category', 'estimatedCost', 'actualCost', 'quantity'])
+             && data.id is string
+             && data.item is string
+             && data.category in ['hewan', 'operasional', 'konsumsi', 'peralatan', 'lainnya']
+             && data.estimatedCost is number
+             && data.actualCost is number
+             && data.quantity is number;
+    }
+
+    function isValidStaff(data) {
+      return data.keys().hasAll(['id', 'name', 'role', 'phone', 'idCardNumber'])
+             && data.id is string
+             && data.name is string
+             && data.role in ['admin', 'ketua', 'bendahara', 'distribusi', 'dokumentasi']
+             && data.phone is string
+             && data.idCardNumber is string;
+    }
+
+    function isValidLogs(data) {
+      return data.keys().hasAll(['id', 'action', 'operatorName', 'role', 'timestamp'])
+             && data.id is string
+             && data.action is string
+             && data.operatorName is string
+             && data.role is string
+             && data.timestamp is string;
+    }
+
+    // Secure matches for each Blueprint defined path
+    match /mudhohi/{mudhohiId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(mudhohiId) && isValidMudhohi(incoming());
+    }
+
+    match /animals/{animalId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(animalId) && isValidAnimal(incoming());
+    }
+
+    match /mustahiq/{mustahiqId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(mustahiqId) && isValidMustahiq(incoming());
+    }
+
+    match /finance/{transactionId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(transactionId) && isValidFinance(incoming());
+    }
+
+    match /rab/{rabId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(rabId) && isValidRAB(incoming());
+    }
+
+    match /staff/{staffId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(staffId) && isValidStaff(incoming());
+    }
+
+    match /logs/{logId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(logId) && isValidLogs(incoming());
+    }
+  }
+}
